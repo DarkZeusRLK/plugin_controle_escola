@@ -41,18 +41,13 @@ if (function_exists('db_connect')) {
       $table_name = $dbprefix . 'siamesa_unidades';
       if (!$db->tableExists($table_name)) {
         $sql = "CREATE TABLE IF NOT EXISTS `" . $table_name . "` (
-          `id` int(11) NOT NULL AUTO_INCREMENT,
-          `nome_unidade` varchar(255) NOT NULL COMMENT 'Nome da unidade',
-          `cidade` varchar(255) NOT NULL COMMENT 'Cidade da unidade',
-          `endereco` varchar(500) DEFAULT NULL COMMENT 'Endereço completo',
-          `status` enum('Ativo','Inativo') DEFAULT 'Ativo',
-          `deleted` tinyint(1) DEFAULT 0,
-          `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
-          `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-          PRIMARY KEY (`id`),
-          KEY `idx_status` (`status`),
-          KEY `idx_cidade` (`cidade`)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+          `id` int(11) NOT NULL,
+  `nome_unidade` varchar(100) NOT NULL,
+  `cidade` varchar(100) DEFAULT NULL,
+  `endereco` text DEFAULT NULL,
+  `status` enum('ativo','inativo') DEFAULT 'ativo',
+  `deleted` tinyint(1) DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;";
         $db->query($sql);
       }
 
@@ -60,19 +55,24 @@ if (function_exists('db_connect')) {
       $table_name = $dbprefix . 'siamesa_responsaveis';
       if (!$db->tableExists($table_name)) {
         $sql = "CREATE TABLE IF NOT EXISTS `" . $table_name . "` (
-          `id` int(11) NOT NULL AUTO_INCREMENT,
-          `nome` varchar(255) NOT NULL,
-          `cpf` varchar(20) DEFAULT NULL,
-          `whats` varchar(20) DEFAULT NULL,
-          `celular` varchar(20) DEFAULT NULL,
-          `email` varchar(255) DEFAULT NULL,
-          `endereco` varchar(500) DEFAULT NULL,
-          `deleted` tinyint(1) DEFAULT 0,
-          `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
-          `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-          PRIMARY KEY (`id`),
-          KEY `idx_cpf` (`cpf`)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+          `id` int(11) NOT NULL,
+  `nome` varchar(150) NOT NULL,
+  `nascimento` date DEFAULT NULL,
+  `rg` varchar(20) DEFAULT NULL,
+  `cpf` varchar(14) NOT NULL,
+  `endereco` varchar(255) DEFAULT NULL,
+  `numero` varchar(10) DEFAULT NULL,
+  `complemento` varchar(100) DEFAULT NULL,
+  `bairro` varchar(100) DEFAULT NULL,
+  `cep` varchar(10) DEFAULT NULL,
+  `cidade` varchar(100) DEFAULT NULL,
+  `whats` varchar(20) DEFAULT NULL,
+  `celular` varchar(20) DEFAULT NULL,
+  `recado` varchar(20) DEFAULT NULL,
+  `email` varchar(100) DEFAULT NULL,
+  `status` varchar(200) NOT NULL,
+  `deleted` tinyint(1) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;";
         $db->query($sql);
       }
 
@@ -80,29 +80,23 @@ if (function_exists('db_connect')) {
       $table_name = $dbprefix . 'siamesa_alunos';
       if (!$db->tableExists($table_name)) {
         $sql = "CREATE TABLE IF NOT EXISTS `" . $table_name . "` (
-          `id` int(11) NOT NULL AUTO_INCREMENT,
-          `unidade_id` int(11) NOT NULL COMMENT 'ID da unidade (FK)',
-          `responsavel_id` int(11) NOT NULL COMMENT 'ID do responsável (FK)',
-          `nome_aluno` varchar(255) NOT NULL,
-          `nascimento_aluno` date DEFAULT NULL,
-          `rg_aluno` varchar(50) DEFAULT NULL,
-          `cpf_aluno` varchar(20) DEFAULT NULL,
-          `turma` varchar(50) DEFAULT NULL COMMENT 'Horário da turma',
-          `quer_camisa` tinyint(1) DEFAULT 0,
-          `tamanho_camisa` varchar(10) DEFAULT NULL,
-          `tamanho_camiseta` varchar(10) DEFAULT NULL,
-          `valor_mensalidade` decimal(10,2) DEFAULT 150.00,
-          `data_matricula` date DEFAULT NULL,
-          `data_inicio` date DEFAULT NULL,
-          `status` enum('Ativo','Cancelado') DEFAULT 'Ativo',
-          `deleted` tinyint(1) DEFAULT 0,
-          `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
-          `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-          PRIMARY KEY (`id`),
-          KEY `idx_unidade` (`unidade_id`),
-          KEY `idx_responsavel` (`responsavel_id`),
-          KEY `idx_status` (`status`)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+          `id` int(11) NOT NULL,
+  `unidade_id` int(11) NOT NULL,
+  `responsavel_id` int(11) NOT NULL,
+  `nome_aluno` varchar(150) NOT NULL,
+  `nascimento_aluno` date DEFAULT NULL,
+  `rg_aluno` varchar(20) DEFAULT NULL,
+  `cpf_aluno` varchar(14) DEFAULT NULL,
+  `turma` enum('08:30-11:00','11:30-14:00','14:30-17:00') NOT NULL,
+  `curso` varchar(100) DEFAULT NULL,
+  `tamanho_camisa` varchar(10) DEFAULT NULL,
+  `valor_mensalidade` decimal(10,2) NOT NULL,
+  `data_matricula` date DEFAULT NULL,
+  `data_inicio` date DEFAULT NULL,
+  `status` enum('Ativo','Cancelado') DEFAULT 'Ativo',
+  `deleted` tinyint(1) DEFAULT 0,
+  `horario` varchar(50) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;";
         $db->query($sql);
       }
 
@@ -110,21 +104,15 @@ if (function_exists('db_connect')) {
       $table_name = $dbprefix . 'siamesa_cobrancas';
       if (!$db->tableExists($table_name)) {
         $sql = "CREATE TABLE IF NOT EXISTS `" . $table_name . "` (
-          `id` int(11) NOT NULL AUTO_INCREMENT,
-          `aluno_id` int(11) NOT NULL COMMENT 'ID do aluno (FK)',
-          `vencimento` date NOT NULL,
-          `valor` decimal(10,2) NOT NULL,
-          `competencia` varchar(20) DEFAULT NULL COMMENT 'Mês/Ano (MM/YYYY)',
-          `status` enum('Pendente','Pago','Cancelado') DEFAULT 'Pendente',
-          `tipo` varchar(50) DEFAULT 'Mensalidade' COMMENT 'Tipo: Mensalidade, Camiseta, etc.',
-          `data_pagamento` datetime DEFAULT NULL,
-          `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
-          `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-          PRIMARY KEY (`id`),
-          KEY `idx_aluno` (`aluno_id`),
-          KEY `idx_vencimento` (`vencimento`),
-          KEY `idx_status` (`status`)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+           `id` int(11) NOT NULL,
+  `aluno_id` int(11) NOT NULL,
+  `vencimento` date NOT NULL,
+  `valor` decimal(10,2) NOT NULL,
+  `competencia` varchar(20) NOT NULL,
+  `status` enum('Pago','Pendente','Atrasado') DEFAULT 'Pendente',
+  `tipo` enum('Mensalidade','Inscrição','Material') DEFAULT 'Mensalidade',
+  `data_pagamento` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;";
         $db->query($sql);
       }
 
