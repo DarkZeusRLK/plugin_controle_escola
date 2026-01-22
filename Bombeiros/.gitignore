@@ -1,0 +1,4 @@
+# Arquivo .gitignore
+**/chave.env
+/vendor
+/writable
